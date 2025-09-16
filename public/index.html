@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive JWT Authentication System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .api-demo {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .api-demo h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .demo-section {
+            margin-bottom: 2rem;
+        }
+
+        .demo-form {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .response-area {
+            background: #1e1e1e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 1rem;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-online {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        .status-offline {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .endpoints {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .endpoint {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-right: 1rem;
+        }
+
+        .method-get { background: #28a745; color: white; }
+        .method-post { background: #007bff; color: white; }
+        .method-put { background: #ffc107; color: black; }
+        .method-delete { background: #dc3545; color: white; }
+
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-shield-alt"></i> Adaptive JWT Auth System</h1>
+            <p>Sistem Autentikasi JWT Adaptif dengan Deteksi Anomali untuk Keamanan Tingkat Enterprise</p>
+            <div style="margin-top: 1rem;">
+                <span class="status-indicator status-online" id="statusIndicator"></span>
+                <span id="statusText">Server Status: Online</span>
+            </div>
+        </header>
+
+        <div class="cards">
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3>Per-User JWT Secrets</h3>
+                <p>Setiap user memiliki secret key unik untuk signing JWT token, meningkatkan keamanan secara eksponensial.</p>
+                <div style="background: #e3f2fd; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <small><strong>Benefit:</strong> Jika satu token terkompromis, tidak mempengaruhi user lain</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Adaptive Security</h3>
+                <p>Sistem pembelajaran otomatis yang menganalisis pola login dan mendeteksi aktivitas mencurigakan secara real-time.</p>
+                <div style="background: #f3e5f5; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <small><strong>Teknologi:</strong> Machine Learning untuk analisis behavioral</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <h3>Multi-Tier Rate Limiting</h3>
+                <p>Perlindungan berlapis dengan rate limiting yang dapat dikonfigurasi untuk mencegah serangan brute force.</p>
+                <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <small><strong>Fitur:</strong> Global, per-IP, dan per-user rate limiting</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-database"></i>
+                <h4>Database Fleksibel</h4>
+                <p>Support SQLite, MySQL, PostgreSQL dengan Prisma ORM</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-lock"></i>
+                <h4>Enkripsi Tingkat Tinggi</h4>
+                <p>bcrypt hashing dengan salt rounds konfigurabel</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-refresh"></i>
+                <h4>Refresh Token</h4>
+                <p>Automatic token refresh untuk UX yang seamless</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-chart-line"></i>
+                <h4>Monitoring & Logging</h4>
+                <p>Comprehensive logging dengan Pino untuk production</p>
+            </div>
+        </div>
+
+        <div class="api-demo">
+            <h3><i class="fas fa-code"></i> Live API Demo</h3>
+            
+            <div class="demo-section">
+                <h4>1. Register User Baru</h4>
+                <div class="demo-form">
+                    <div class="form-group">
+                        <label for="regEmail">Email:</label>
+                        <input type="email" id="regEmail" placeholder="user@example.com" value="demo@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password:</label>
+                        <input type="password" id="regPassword" placeholder="Minimum 8 karakter" value="SecurePass123!">
+                    </div>
+                    <div class="form-group">
+                        <label for="regName">Nama:</label>
+                        <input type="text" id="regName" placeholder="Nama lengkap" value="Demo User">
+                    </div>
+                    <button class="btn" onclick="registerUser()">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h4>2. Login User</h4>
+                <div class="demo-form">
+                    <div class="form-group">
+                        <label for="loginEmail">Email:</label>
+                        <input type="email" id="loginEmail" placeholder="user@example.com" value="demo@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password:</label>
+                        <input type="password" id="loginPassword" placeholder="Password" value="SecurePass123!">
+                    </div>
+                    <button class="btn" onclick="loginUser()">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h4>3. Test Protected Endpoint</h4>
+                <div class="demo-form">
+                    <button class="btn" onclick="getProfile()">
+                        <i class="fas fa-user"></i> Get Profile (Perlu Login)
+                    </button>
+                    <button class="btn" onclick="refreshToken()">
+                        <i class="fas fa-sync-alt"></i> Refresh Token
+                    </button>
+                    <button class="btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <div class="response-area" id="responseArea">
+Server response akan ditampilkan di sini...
+
+Klik tombol di atas untuk mencoba API endpoints!
+            </div>
+        </div>
+
+        <div class="endpoints">
+            <h3><i class="fas fa-network-wired"></i> Available API Endpoints</h3>
+            
+            <div class="endpoint">
+                <span class="endpoint-method method-get">GET</span>
+                <strong>/health</strong>
+                <p>Health check endpoint untuk monitoring server status</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-post">POST</span>
+                <strong>/api/auth/register</strong>
+                <p>Registrasi user baru dengan validasi email dan password strength</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-post">POST</span>
+                <strong>/api/auth/login</strong>
+                <p>Login user dengan adaptive security dan anomaly detection</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-get">GET</span>
+                <strong>/api/auth/me</strong>
+                <p>Mendapatkan profil user yang sedang login (protected)</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-post">POST</span>
+                <strong>/api/auth/refresh</strong>
+                <p>Refresh access token menggunakan refresh token</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-post">POST</span>
+                <strong>/api/auth/logout</strong>
+                <p>Logout user dan invalidate tokens</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-put">PUT</span>
+                <strong>/api/auth/change-password</strong>
+                <p>Ganti password user dengan validasi password lama</p>
+            </div>
+
+            <div class="endpoint">
+                <span class="endpoint-method method-delete">DELETE</span>
+                <strong>/api/auth/delete-account</strong>
+                <p>Hapus akun user beserta semua data terkait</p>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>
+                <i class="fas fa-heart" style="color: #ff6b6b;"></i> 
+                Adaptive JWT Authentication System - Built with Node.js, Express, Prisma & Security Best Practices
+            </p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                Developed by Fajar | 
+                <a href="/docs" style="color: rgba(255,255,255,0.9);">Documentation</a> | 
+                <a href="https://github.com" style="color: rgba(255,255,255,0.9);">GitHub</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        let accessToken = localStorage.getItem('accessToken');
+        let refreshToken = localStorage.getItem('refreshToken');
+
+        // Check server status
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('/health');
+                if (response.ok) {
+                    document.getElementById('statusIndicator').className = 'status-indicator status-online';
+                    document.getElementById('statusText').textContent = 'Server Status: Online';
+                } else {
+                    throw new Error('Server error');
+                }
+            } catch (error) {
+                document.getElementById('statusIndicator').className = 'status-indicator status-offline';
+                document.getElementById('statusText').textContent = 'Server Status: Offline';
+            }
+        }
+
+        // Display response in the response area
+        function displayResponse(data, status = null) {
+            const responseArea = document.getElementById('responseArea');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            let statusText = status ? `Status: ${status}` : '';
+            let responseText = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+            
+            responseArea.textContent = `[${timestamp}] ${statusText}\n${responseText}`;
+            responseArea.scrollTop = responseArea.scrollHeight;
+        }
+
+        // API Functions
+        async function registerUser() {
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const name = document.getElementById('regName').value;
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password, name })
+                });
+
+                const data = await response.json();
+                displayResponse(data, response.status);
+
+                if (response.ok) {
+                    alert('Registrasi berhasil! Silakan login.');
+                }
+            } catch (error) {
+                displayResponse(`Error: ${error.message}`, 'ERROR');
+            }
+        }
+
+        async function loginUser() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                displayResponse(data, response.status);
+
+                if (response.ok && data.accessToken) {
+                    accessToken = data.accessToken;
+                    refreshToken = data.refreshToken;
+                    localStorage.setItem('accessToken', accessToken);
+                    localStorage.setItem('refreshToken', refreshToken);
+                    alert('Login berhasil! Token tersimpan.');
+                }
+            } catch (error) {
+                displayResponse(`Error: ${error.message}`, 'ERROR');
+            }
+        }
+
+        async function getProfile() {
+            if (!accessToken) {
+                alert('Silakan login terlebih dahulu!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/me', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+                displayResponse(data, response.status);
+
+                if (response.status === 401) {
+                    alert('Token expired! Silakan refresh token atau login ulang.');
+                }
+            } catch (error) {
+                displayResponse(`Error: ${error.message}`, 'ERROR');
+            }
+        }
+
+        async function refreshToken() {
+            if (!refreshToken) {
+                alert('Tidak ada refresh token! Silakan login terlebih dahulu.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/refresh', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ refreshToken })
+                });
+
+                const data = await response.json();
+                displayResponse(data, response.status);
+
+                if (response.ok && data.accessToken) {
+                    accessToken = data.accessToken;
+                    localStorage.setItem('accessToken', accessToken);
+                    alert('Token berhasil di-refresh!');
+                }
+            } catch (error) {
+                displayResponse(`Error: ${error.message}`, 'ERROR');
+            }
+        }
+
+        async function logout() {
+            if (!refreshToken) {
+                alert('Tidak ada active session!');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ refreshToken })
+                });
+
+                const data = await response.json();
+                displayResponse(data, response.status);
+
+                // Clear tokens
+                accessToken = null;
+                refreshToken = null;
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
+                
+                alert('Logout berhasil!');
+            } catch (error) {
+                displayResponse(`Error: ${error.message}`, 'ERROR');
+            }
+        }
+
+        // Initialize
+        checkServerStatus();
+        setInterval(checkServerStatus, 30000); // Check every 30 seconds
+    </script>
+</body>
+</html>
